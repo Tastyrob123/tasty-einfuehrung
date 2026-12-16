@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="de" class="laed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menüs & Preise · Animation</title>
+<meta name="robots" content="noindex">
+<!-- Probe 06.12.2026, Fassung 2 «Kamera»: Animation statt eingebettetem Werkzeug für die Werkzeug-Seite der Agentur.
+     Ablauf wie im Werkzeug «Menus & price lists» von The Cat & Gun (Gericht doppelklicken, Preis ändern, Speichern, Veröffentlichen),
+     im Kleid von KINILAW (Farben, Schrift, Logo, Gerichte und Fotos aus 07-website). Preise: Platzhalter aus dem Rahmen «Bowl um 12 €», nicht belegt.
+     Aufbau: eine Welt von 1600 × 1000 px (Laptop, Handy, Druckkarte), die Kamera fährt per transform auf Ausschnitte. Fassung 1: index.vor-kamera-2026-12-06.html -->
+<style>
+@font-face{font-family:"Archivo";src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Instrument Sans";src:url(fonts/InstrumentSans-normal-400_600.woff2) format("woff2");font-weight:400 600;font-display:block}
+@font-face{font-family:"DM Mono";src:url(fonts/DMMono-normal-400.woff2) format("woff2");font-weight:400;font-display:block}
+:root{
+  --tablea:#4D230D;--dunkel:#2A1206;--nacht:#1D0C03;--kokos:#F9F4EA;--reis:#EFE6D5;--gold:#ECE2CF;--papier:#FFFDF8;--schale:#8A5A3B;--calamansi:#C4CD3E;
+  --titel:"Archivo",system-ui,sans-serif;--sans:"Instrument Sans",system-ui,-apple-system,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --ein:cubic-bezier(.22,1,.36,1);--kam:cubic-bezier(.65,0,.25,1);--hand:cubic-bezier(.45,.05,.25,1);
+  --rand:clamp(16px,4vw,64px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kokos);color:var(--tablea);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+.in{width:min(100% - 2 * var(--rand),1320px);margin-inline:auto}
+html.laed .ab{opacity:0}
+.ab{transition:opacity .35s ease;padding:clamp(48px,7vw,104px) 0}
+
+/* Kopf des Abschnitts */
+.kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,72px);align-items:end;margin-bottom:clamp(28px,3.4vw,48px)}
+.kopf__k{font:400 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--schale);margin-bottom:18px}
+.kopf h2{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em;line-height:.94;font-size:clamp(40px,6.4vw,104px)}
+.kopf p{font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:30em;color:rgba(77,35,13,.82)}
+
+/* ===================== Bühne und Kamera ===================== */
+.buehne{position:relative;border-radius:clamp(20px,2.4vw,36px);overflow:hidden;aspect-ratio:16/10;
+  background:radial-gradient(90% 80% at 50% 38%,#f6efe2 0%,var(--reis) 60%,#e4d8c2 100%)}
+.buehne::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(img/tapete-hell.webp) center/220px auto;opacity:.18;mix-blend-mode:multiply;z-index:0}
+.welt{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;z-index:1;will-change:transform}
+.welt.fahrt{transition:transform var(--kd,1.3s) var(--kam)}
+.lap,.hdy,.blatt{position:absolute}
+.lap{left:40px;top:70px;width:1000px;height:836px}
+.hdy{left:1078px;top:300px;width:222px;height:389px;z-index:3;transition:transform .9s var(--ein)}
+.blatt{left:1330px;top:150px;width:236px;height:334px;z-index:1;transition:transform .9s var(--ein)}
+.lap__s,.hdy__s{position:absolute;overflow:hidden}
+.lap__s{left:9.7242%;top:2.0296%;width:80.5516%;height:62.3256%;border-radius:1.2% / 1.8%;background:var(--nacht)}
+.hdy__s{left:16.769%;top:9.372%;width:66.067%;height:81.282%;border-radius:13% / 6.2%;background:var(--kokos)}
+.lap__g,.hdy__g{position:relative;width:100%;height:auto;pointer-events:none;z-index:2}
+/* Schatten im Bild (Robert 23.11.2026, Prüfpunkt 39): eigene Schattenbilder hinter den Geräten, kein CSS-Schatten */
+.sch{position:absolute;max-width:none;pointer-events:none;z-index:-1}
+.lap .sch{left:-7.5%;top:-8.97%;width:115%;height:auto}
+.hdy .sch{left:-10.94%;top:-6.24%;width:121.88%;height:auto}
+.fix{position:absolute;left:0;top:0;transform-origin:0 0}
+.welt.ergebnis .hdy{transform:translateY(-10px) scale(1.04)}
+.welt.ergebnis .blatt{transform:translateY(-10px) scale(1.04)}
+
+/* Linien vom Werkzeug zu Website und Druckkarte */
+.linien{position:absolute;left:0;top:0;width:1600px;height:1000px;z-index:2;pointer-events:none;overflow:visible}
+.linien path{fill:none;stroke:var(--tablea);stroke-width:3;stroke-linecap:round;stroke-dasharray:var(--l) var(--l);stroke-dashoffset:var(--l);opacity:.85}
+.linien.los path{stroke-dashoffset:0;transition:stroke-dashoffset 1s var(--ein)}
+.linien.los path+path{transition-delay:.08s}
+.linien circle{fill:var(--calamansi);stroke:var(--tablea);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.linien.los circle{animation:ziel .9s .75s var(--ein) forwards}
+@keyframes ziel{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+
+/* Preisschilder am Ergebnis */
+.schild{position:absolute;z-index:5;background:var(--tablea);color:var(--kokos);border-radius:20px;padding:14px 20px 16px;box-shadow:0 18px 30px rgba(42,18,6,.28);opacity:0;transform:translateY(14px) scale(.9);transition:opacity .45s,transform .7s var(--ein)}
+.schild small{display:block;font:400 11px/1 var(--mono);letter-spacing:.2em;color:var(--gold);margin-bottom:8px;white-space:nowrap}
+.schild strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;font-size:31px;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.schild strong s{font-size:17px;text-decoration-thickness:2px;opacity:.55;margin-right:10px;font-weight:600}
+.schild.da{opacity:1;transform:none}
+.schild--web{left:1340px;top:604px}
+.schild--pdf{left:1340px;top:508px}
+
+/* Tafeln über der Welt: Auftrag, Schritt, Fortschritt */
+.auftrag{position:absolute;left:50%;top:50%;z-index:6;width:min(84%,620px);transform:translate(-50%,-44%) scale(.96);opacity:0;transition:opacity .5s,transform .8s var(--ein);
+  background:var(--papier);border-radius:clamp(18px,2vw,28px);padding:clamp(20px,3vw,40px) clamp(22px,3.4vw,48px);box-shadow:0 30px 60px rgba(42,18,6,.22);text-align:center}
+.auftrag.da{opacity:1;transform:translate(-50%,-50%)}
+.auftrag small{display:block;font:400 13px/1 var(--mono);letter-spacing:.26em;color:var(--schale);margin-bottom:clamp(10px,1.4vw,18px)}
+.auftrag strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(26px,4.2vw,58px);line-height:1;letter-spacing:-.02em}
+.auftrag p{display:flex;justify-content:center;align-items:center;gap:clamp(10px,1.4vw,18px);margin-top:clamp(12px,1.6vw,20px);font:400 clamp(20px,2.6vw,36px)/1 var(--mono)}
+.auftrag p s{opacity:.45;text-decoration-thickness:2px}
+.auftrag p b{font-weight:400;background:var(--calamansi);border-radius:8px;padding:.18em .32em}
+.auftrag p i{font-style:normal;opacity:.5}
+.tafel{position:absolute;left:clamp(12px,2vw,28px);top:clamp(12px,2vw,28px);z-index:6;background:var(--tablea);color:var(--kokos);border-radius:clamp(14px,1.6vw,22px);
+  padding:clamp(12px,1.4vw,20px) clamp(16px,1.8vw,26px) clamp(14px,1.6vw,22px);max-width:min(78%,560px);opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .6s var(--ein);box-shadow:0 16px 34px rgba(29,12,3,.3)}
+.tafel.da{opacity:1;transform:none}
+.tafel small{display:block;font:400 13px/1 var(--mono);letter-spacing:.24em;color:var(--gold);margin-bottom:clamp(6px,.8vw,10px)}
+.tafel strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(20px,2.7vw,40px);line-height:1;letter-spacing:-.02em}
+.tafel span{display:block;font-size:clamp(14px,1.2vw,16px);line-height:1.4;color:rgba(249,244,234,.8);margin-top:clamp(6px,.8vw,10px)}
+.tafel .t{transition:opacity .25s}
+.tafel.wechsel .t{opacity:0}
+.lauf{position:absolute;left:50%;bottom:clamp(12px,1.8vw,24px);transform:translateX(-50%);z-index:6;display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(255,253,248,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lauf span{position:relative;width:clamp(48px,6vw,86px);height:5px;border-radius:3px;background:rgba(77,35,13,.16);overflow:hidden}
+.lauf span i{position:absolute;inset:0;background:var(--tablea);transform:scaleX(0);transform-origin:0 50%}
+.lauf span.an i{transform:scaleX(1);transition:transform var(--d,2s) linear}
+.lauf span.durch i{transform:scaleX(1)}
+
+/* ===================== Werkzeug (1200 × 777, skaliert) ===================== */
+.wz{position:relative;width:1200px;height:777px;background:radial-gradient(120% 90% at 70% 0%,#3b1a09 0%,var(--dunkel) 46%,var(--nacht) 100%);color:var(--kokos);font-family:var(--sans);overflow:hidden}
+.wz-seite{position:absolute;left:20px;top:20px;bottom:20px;width:252px;border:1px solid rgba(249,244,234,.12);border-radius:24px;background:rgba(77,35,13,.28);padding:30px 18px 18px}
+.wz-logo{width:186px;margin:4px auto 0}
+.wz-ort{text-align:center;font:400 10px/1 var(--mono);letter-spacing:.32em;color:rgba(249,244,234,.62);margin:12px 0 22px;padding-bottom:20px;border-bottom:1px solid rgba(249,244,234,.12)}
+.wz-lab{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);letter-spacing:.24em;color:rgba(249,244,234,.55);padding:0 10px;margin-bottom:12px}
+.wz-nav{display:grid;gap:4px}
+.wz-n{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:11px 12px;border-radius:14px}
+.wz-n em{font:400 11px/24px var(--mono);font-style:normal;text-align:center;border:1px solid rgba(249,244,234,.22);border-radius:7px;height:26px}
+.wz-n strong{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.wz-n small{display:block;font-size:12px;line-height:1.35;color:rgba(249,244,234,.58);margin-top:2px}
+.wz-n.an{background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.wz-n.an em{border-color:rgba(77,35,13,.35)}
+.wz-n.an small{color:rgba(77,35,13,.7)}
+.wz-haupt{position:absolute;left:292px;right:20px;top:20px;bottom:20px}
+.wz-kopf{position:relative;height:238px;border-radius:24px;border:1px solid rgba(249,244,234,.12);overflow:hidden;background:linear-gradient(100deg,rgba(77,35,13,.55),rgba(42,18,6,.2));padding:26px 30px}
+.wz-kopf img{position:absolute;right:-70px;top:-110px;width:430px;height:430px;border-radius:50%;object-fit:cover}
+.wz-krumen{font:400 11px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.62)}
+.wz-titel{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em;font-size:60px;line-height:1;margin:12px 0 14px}
+.wz-satz{font-size:15px;line-height:1.45;max-width:440px;color:rgba(249,244,234,.8)}
+.wz-reiter{position:absolute;left:24px;bottom:16px;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(29,12,3,.55);border:1px solid rgba(249,244,234,.1);z-index:1}
+.wz-reiter span{font-size:13px;padding:7px 15px;border-radius:999px;color:rgba(249,244,234,.78)}
+.wz-reiter span.an{background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);font-weight:500}
+.wz-liste{position:absolute;left:0;right:0;top:252px;bottom:76px;border-radius:24px;border:1px solid rgba(249,244,234,.1);background:rgba(77,35,13,.22);padding:18px 22px}
+.wz-lk{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.wz-lk h3{font-family:var(--titel);font-weight:700;font-stretch:115%;font-size:20px;letter-spacing:-.01em}
+.wz-lk span{font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55)}
+.wz-z{position:relative;display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:center;padding:8px 16px 8px 8px;border-radius:16px;background:rgba(249,244,234,.04);border:1px solid rgba(249,244,234,.08);margin-bottom:8px;transition:background .4s,border-color .4s}
+.wz-z img{width:52px;height:52px;border-radius:12px;object-fit:cover}
+.wz-z small{display:block;font:400 10px/1 var(--mono);letter-spacing:.2em;color:rgba(249,244,234,.55);margin-bottom:6px}
+.wz-z strong{display:block;font-family:var(--titel);font-weight:760;font-stretch:125%;text-transform:uppercase;font-size:17px;line-height:1}
+.wz-z p{font-size:12.5px;color:rgba(249,244,234,.62);margin-top:5px}
+.wz-z .pr{display:flex;align-items:center;gap:10px;font:400 18px/1 var(--mono);white-space:nowrap}
+.wz-z .pr mark{font:400 9.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;background:none;color:var(--calamansi);opacity:0;transform:translateX(6px);transition:opacity .4s,transform .4s}
+.wz-z.entwurf .pr mark{opacity:1;transform:none}
+.wz-z.gewaehlt{background:rgba(236,226,207,.12);border-color:rgba(236,226,207,.4)}
+.wz-leiste{position:absolute;left:0;right:0;bottom:0;height:62px;border-radius:20px;background:rgba(29,12,3,.9);border:1px solid rgba(249,244,234,.12);display:flex;align-items:center;gap:14px;padding:0 10px 0 20px}
+.wz-punkt{width:9px;height:9px;border-radius:50%;background:#8fbf6a;box-shadow:0 0 0 4px rgba(143,191,106,.16);transition:background .4s,box-shadow .4s;flex:none}
+.wz-leiste.entwurf .wz-punkt{background:var(--calamansi);box-shadow:0 0 0 4px rgba(196,205,62,.2)}
+.wz-st{position:relative;flex:1;height:40px}
+.wz-st div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;transition:opacity .35s,transform .35s}
+.wz-st strong{font-weight:500;font-size:14px;line-height:1.3}
+.wz-st small{font-size:12px;color:rgba(249,244,234,.6);line-height:1.3}
+.wz-st .b,.wz-st .c{opacity:0;transform:translateY(8px)}
+.wz-leiste.entwurf .wz-st .a,.wz-leiste.fertig .wz-st .a{opacity:0;transform:translateY(-8px)}
+.wz-leiste.entwurf .wz-st .b{opacity:1;transform:none}
+.wz-leiste.fertig .wz-st .c{opacity:1;transform:none}
+.wz-k{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-size:13.5px;font-weight:500;border:1px solid rgba(249,244,234,.18);color:var(--kokos);white-space:nowrap;transition:opacity .35s,transform .2s,box-shadow .35s}
+.wz-k svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.wz-k--los{background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);border-color:transparent;opacity:.38}
+.wz-leiste.entwurf .wz-k--los{opacity:1;box-shadow:0 0 0 5px rgba(196,205,62,.28)}
+.wz-k.druck{transform:scale(.94)}
+.wz-dlg{position:absolute;inset:0;background:rgba(18,7,1,.62);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;z-index:5}
+.wz-dlg.auf{opacity:1;visibility:visible;transition:opacity .35s}
+.wz-p{width:820px;border-radius:26px;background:linear-gradient(180deg,#331606,var(--dunkel));border:1px solid rgba(249,244,234,.16);padding:30px 32px 26px;transform:translateY(18px) scale(.98);transition:transform .5s var(--ein)}
+.wz-dlg.auf .wz-p{transform:none}
+.wz-p h3{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:28px;letter-spacing:-.01em}
+.wz-p>p{font-size:13px;color:rgba(249,244,234,.62);margin:8px 0 22px}
+.wz-sp{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.wz-sp>.ganz{grid-column:1 / -1}
+.wz-f{margin-bottom:14px}
+.wz-f label{display:block;font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55);margin-bottom:8px}
+.wz-f div{height:42px;border-radius:12px;background:rgba(29,12,3,.7);border:1px solid rgba(249,244,234,.14);display:flex;align-items:center;padding:0 14px;font-size:14px;transition:border-color .3s,box-shadow .3s}
+.wz-f div.hoch{height:62px;align-items:flex-start;padding-top:11px;line-height:1.4;font-size:13px;color:rgba(249,244,234,.85)}
+.wz-f div.fokus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(236,226,207,.14)}
+.wz-wert{position:relative;font-family:var(--mono);font-size:15px;padding:2px 1px;border-radius:3px}
+.wz-wert.markiert{background:rgba(125,191,211,.5)}
+.wz-wert.tippt::after{content:"";position:absolute;right:-3px;top:2px;bottom:2px;width:1.5px;background:var(--kokos);animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wz-vs{font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55);margin-bottom:8px}
+.wz-vk{border-radius:14px;background:var(--papier);color:var(--tablea);padding:16px 18px}
+.wz-vk div{display:flex;align-items:baseline;gap:8px}
+.wz-vk strong{font-family:var(--titel);font-weight:780;font-stretch:125%;text-transform:uppercase;font-size:15px}
+.wz-vk i{flex:1;border-bottom:1.5px dotted rgba(77,35,13,.4);transform:translateY(-3px)}
+.wz-vk b{font:400 14px/1 var(--mono)}
+.wz-vk p{font-size:12px;color:rgba(77,35,13,.72);margin-top:6px}
+.wz-fuss{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.wz-maus{position:absolute;left:0;top:0;width:24px;height:24px;z-index:9;pointer-events:none;opacity:0;transition:opacity .3s}
+.wz-maus.da{opacity:1}
+.wz-maus svg{width:24px;height:24px;transition:transform .12s ease}
+.wz-maus.klick svg{transform:scale(.82)}
+.wz-ring{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(236,226,207,.9);opacity:0;z-index:8;pointer-events:none}
+.wz-ring.los{animation:ring .55s ease-out}
+@keyframes ring{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(1.2)}}
+
+/* ===================== Website am Handy (390 × 841) ===================== */
+.web{width:390px;height:841px;background:var(--kokos);color:var(--tablea);overflow:hidden;font-family:var(--sans)}
+.web-kopf{display:flex;justify-content:space-between;align-items:center;padding:58px 22px 16px;border-bottom:1px solid rgba(77,35,13,.12)}
+.web-kopf img{width:128px}
+.web-kopf span{display:grid;gap:5px}
+.web-kopf span i{display:block;width:22px;height:1.5px;background:var(--tablea)}
+.web-in{padding:24px 22px}
+.web-t{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em;font-size:44px;line-height:1;margin-bottom:16px}
+.web-s{font-size:14px;line-height:1.5;color:rgba(77,35,13,.78);margin-bottom:22px}
+.web-g img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+.web-g small{display:block;font:400 11px/1 var(--mono);letter-spacing:.2em;color:var(--schale);margin:16px 0 8px}
+.web-g strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:30px;line-height:1;letter-spacing:-.01em}
+.web-g p{font-size:14px;color:rgba(77,35,13,.78);margin-top:8px}
+.web-pr{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid rgba(77,35,13,.16)}
+.web-g+.web-g{margin-top:30px}
+
+/* ===================== PDF für die Druckerei (420 × 594) ===================== */
+.pdf{width:420px;height:594px;background:var(--papier);color:var(--tablea);position:relative;padding:44px 40px;text-align:center;font-family:var(--sans);box-shadow:0 40px 60px -20px rgba(42,18,6,.3),0 8px 18px rgba(42,18,6,.1)}
+.pdf::before{content:"";position:absolute;inset:12px;border:1px solid rgba(77,35,13,.22);pointer-events:none}
+.pdf-logo{width:200px;margin:0 auto}
+.pdf-ort{display:flex;align-items:center;gap:12px;font:400 10px/1 var(--mono);letter-spacing:.36em;margin:16px 0 26px}
+.pdf-ort i{flex:1;height:1px;background:rgba(77,35,13,.3)}
+.pdf-ab{font-family:var(--titel);font-weight:760;font-stretch:125%;font-size:12px;letter-spacing:.2em;margin-bottom:20px}
+.pdf-ab::before,.pdf-ab::after{content:"◇";font-size:9px;margin:0 10px;color:var(--schale)}
+.pdf-g{margin-bottom:20px}
+.pdf-g strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:17px;line-height:1}
+.pdf-g p{font-size:11px;line-height:1.4;color:rgba(77,35,13,.72);margin:5px 0 6px}
+.pdf-fuss{position:absolute;left:0;right:0;bottom:30px;font:400 8.5px/1 var(--mono);letter-spacing:.26em;color:rgba(77,35,13,.55)}
+
+/* Preis, der umspringt (Website und PDF) */
+.preis{position:relative;display:inline-block;font:400 13px/1 var(--mono);height:1.5em;overflow:hidden;vertical-align:middle;border-radius:4px;padding:0 5px;z-index:0;isolation:isolate}
+.web .preis{font-size:18px}
+.preis span{display:block;line-height:1.5em;transition:transform .6s var(--ein),opacity .6s}
+.preis .neu{position:absolute;left:5px;top:0;transform:translateY(100%);opacity:0}
+.preis.um .alt{transform:translateY(-100%);opacity:0}
+.preis.um .neu{transform:none;opacity:1}
+.preis::after{content:"";position:absolute;inset:0;border-radius:4px;background:var(--calamansi);opacity:0;z-index:-1;transition:opacity .5s}
+.preis.blitz::after{opacity:.8}
+
+@media (max-width:760px){
+  .kopf{grid-template-columns:1fr;align-items:start}
+  .buehne{aspect-ratio:4/5}
+  .lauf span{width:56px}
+  .tafel span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.welt.fahrt{transition:none}}
+</style>
+</head>
+<body>
+<section class="ab">
+  <div class="in">
+    <header class="kopf">
+      <div><p class="kopf__k">Werkzeug · Menüs &amp; Preise</p><h2>Menüs &amp; Preise</h2></div>
+      <p>Ein Preis wird im Werkzeug geändert und veröffentlicht. Danach zeigen die Karte auf der Website und das PDF für die Druckerei denselben neuen Preis.</p>
+    </header>
+
+    <div class="buehne" aria-label="Animation: Im Werkzeug wird der Preis von CLOUD 9 von 12,00 € auf 12,50 € geändert und veröffentlicht. Danach zeigen Website und Druckkarte 12,50 €.">
+      <div class="welt" data-massstab>
+
+        <!-- Laptop mit dem Werkzeug -->
+        <div class="lap">
+          <img class="sch" src="img/schatten-gross.webp" width="1840" height="1578" alt="">
+          <div class="lap__s"><div class="fix" data-b="1200">
+            <div class="wz">
+              <aside class="wz-seite">
+                <img class="wz-logo" src="img/3-schriftzug-kokos.svg" alt="KINILAW" width="186" height="20">
+                <p class="wz-ort">SIARGAO ◇ HAMBURG</p>
+                <p class="wz-lab"><span>WERKZEUGE</span><span>TASTEN 1–6</span></p>
+                <nav class="wz-nav">
+                  <div class="wz-n"><em>1</em><div><strong>Website</strong><small>Texte, Fotos, Zeiten</small></div></div>
+                  <div class="wz-n an"><em>2</em><div><strong>Menüs</strong><small>Gerichte, alles veröffentlicht</small></div></div>
+                  <div class="wz-n"><em>3</em><div><strong>Gäste</strong><small>Anfragen und der Chat</small></div></div>
+                  <div class="wz-n"><em>4</em><div><strong>Markenbuch</strong><small>Logo, Farben, Schrift, Fotos</small></div></div>
+                  <div class="wz-n"><em>5</em><div><strong>Drucksachen</strong><small>Aushänge, Karten, Beiträge</small></div></div>
+                  <div class="wz-n"><em>6</em><div><strong>Besucher</strong><small>Besuche der Website</small></div></div>
+                </nav>
+              </aside>
+              <main class="wz-haupt">
+                <header class="wz-kopf">
+                  <img src="img/k03.jpg" alt="" width="430" height="430">
+                  <p class="wz-krumen">MENÜS &amp; PREISE · KINILAW HAMBURG</p>
+                  <h3 class="wz-titel">Gerichte</h3>
+                  <p class="wz-satz">Dieselben Daten machen das PDF für die Druckerei und die Karte auf der Website.</p>
+                  <div class="wz-reiter"><span>Übersicht</span><span class="an">Gerichte</span><span>Vorher / nachher</span><span>Frühere Fassungen</span></div>
+                </header>
+                <section class="wz-liste" id="liste">
+                  <div class="wz-lk"><h3>Doppelklick auf ein Gericht</h3><span>GERICHTE · 1 SEITE IM PDF</span></div>
+                  <div class="wz-z" id="z1"><img src="img/k01.jpg" alt="" width="52" height="52"><div><small>K01 · TUBA</small><strong>Cloud 9</strong><p>Kokosessig, Ingwer, Calamansi, auf Knoblauchreis.</p></div><div class="pr"><mark>Entwurf</mark><span class="wz-zp">12,00 €</span></div></div>
+                  <div class="wz-z"><img src="img/k03.jpg" alt="" width="52" height="52"><div><small>K03 · GATA</small><strong>Övelgönne</strong><p>In Kokosmilch, auf schwarzem Klebreis.</p></div><div class="pr"><span>12,00 €</span></div></div>
+                  <div class="wz-z"><img src="img/k05.jpg" alt="" width="52" height="52"><div><small>K05 · NIPA</small><strong>Rock Island</strong><p>Bananenblüte in Nipa-Essig, pflanzlich.</p></div><div class="pr"><span>12,00 €</span></div></div>
+                  <div class="wz-z"><img src="img/k06.jpg" alt="" width="52" height="52"><div><small>K06 · KURAT</small><strong>Tuason</strong><p>Auf der Haut abgeflammt, mit der schärfsten Säure.</p></div><div class="pr"><span>12,00 €</span></div></div>
+                </section>
+                <footer class="wz-leiste" id="leiste">
+                  <span class="wz-punkt"></span>
+                  <div class="wz-st">
+                    <div class="a"><strong>Gerichte · alles veröffentlicht</strong><small>PDF und Website sind auf dem Stand.</small></div>
+                    <div class="b"><strong>1 Änderung · Entwurf</strong><small>Website und PDF zeigen noch den alten Preis.</small></div>
+                    <div class="c"><strong>Veröffentlicht · gerade eben</strong><small>PDF und Website sind auf dem Stand.</small></div>
+                  </div>
+                  <span class="wz-k"><svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z M9.5 1.5v3h3"/></svg>Test-PDF</span>
+                  <span class="wz-k wz-k--los" id="los"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>Veröffentlichen</span>
+                </footer>
+              </main>
+
+              <div class="wz-dlg" id="dlg">
+                <div class="wz-p" id="panel">
+                  <h3>Gericht bearbeiten</h3>
+                  <p>Abschnitt «Gerichte». Unten steht das Gericht so, wie es auf der Karte erscheint.</p>
+                  <div class="wz-sp">
+                    <div class="wz-f"><label>NAME</label><div>CLOUD 9</div></div>
+                    <div class="wz-f"><label>PREIS</label><div id="feld"><span class="wz-wert" id="wert">12,00</span><span style="margin-left:6px;opacity:.6">€</span></div></div>
+                    <div class="wz-f ganz"><label>BESCHREIBUNG</label><div>Kokosessig, Ingwer, Calamansi, auf Knoblauchreis.</div></div>
+                    <div class="ganz">
+                      <p class="wz-vs">SO STEHT ES AUF DER KARTE</p>
+                      <div class="wz-vk"><div><strong>Cloud 9</strong><i></i><b id="vorschau">12,00 €</b></div><p>Kokosessig, Ingwer, Calamansi, auf Knoblauchreis.</p></div>
+                    </div>
+                  </div>
+                  <div class="wz-fuss"><span class="wz-k">Abbrechen</span><span class="wz-k wz-k--los" id="sichern" style="opacity:1"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>Speichern</span></div>
+                </div>
+              </div>
+
+              <div class="wz-ring" id="ring"></div>
+              <div class="wz-maus" id="maus"><svg viewBox="0 0 24 24"><path d="M5.5 2.5v16.2l4.3-3.6 2.9 6.6 2.6-1.1-2.9-6.5 5.9-.4z" fill="rgba(0,0,0,.35)" transform="translate(.9 1.6)"/><path d="M5.5 2.5v16.2l4.3-3.6 2.9 6.6 2.6-1.1-2.9-6.5 5.9-.4z" fill="#F9F4EA" stroke="#1D0C03" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+            </div>
+          </div></div>
+          <img class="lap__g" src="img/laptop.webp" width="1600" height="1338" alt="">
+        </div>
+
+        <!-- Handy mit der Website, Seite «Karte» -->
+        <div class="hdy" id="hdy">
+          <img class="sch" src="img/schatten-klein.webp" width="780" height="1262" alt="">
+          <div class="hdy__s"><div class="fix" data-b="390">
+            <div class="web">
+              <div class="web-kopf"><img src="img/3-schriftzug-tablea.svg" alt="KINILAW" width="128" height="14"><span><i></i><i></i></span></div>
+              <div class="web-in">
+                <h3 class="web-t">Die Karte</h3>
+                <p class="web-s">Sechs Gerichte, an jedem Ort gleich gebaut.</p>
+                <div class="web-g"><img src="img/k01.jpg" alt="" width="640" height="427"><small>K01 &nbsp;TUBA</small><strong>Cloud 9</strong><p>Kokosessig, Ingwer, Calamansi, auf Knoblauchreis.</p><div class="web-pr"><span class="preis" data-p id="pweb"><span class="alt">12,00 €</span><span class="neu">12,50 €</span></span></div></div>
+                <div class="web-g"><img src="img/k03.jpg" alt="" width="640" height="427"><small>K03 &nbsp;GATA</small><strong>Övelgönne</strong></div>
+              </div>
+            </div>
+          </div></div>
+          <img class="hdy__g" src="img/handy.webp" width="640" height="1122" alt="">
+        </div>
+
+        <!-- PDF für die Druckerei -->
+        <div class="blatt" id="blatt">
+          <div class="fix" data-b="420">
+            <div class="pdf">
+              <img class="pdf-logo" src="img/3-schriftzug-tablea.svg" alt="KINILAW" width="200" height="22">
+              <p class="pdf-ort"><i></i>HAMBURG<i></i></p>
+              <p class="pdf-ab">GERICHTE</p>
+              <div class="pdf-g"><strong>Cloud 9</strong><p>Kokosessig, Ingwer, Calamansi, auf Knoblauchreis.</p><span class="preis" data-p id="ppdf"><span class="alt">12,00 €</span><span class="neu">12,50 €</span></span></div>
+              <div class="pdf-g"><strong>Övelgönne</strong><p>In Kokosmilch, auf schwarzem Klebreis.</p><span class="preis"><span>12,00 €</span></span></div>
+              <div class="pdf-g"><strong>Rock Island</strong><p>Bananenblüte in Nipa-Essig, pflanzlich.</p><span class="preis"><span>12,00 €</span></span></div>
+              <div class="pdf-g"><strong>Tuason</strong><p>Auf der Haut abgeflammt, mit der schärfsten Säure.</p><span class="preis"><span>12,00 €</span></span></div>
+              <p class="pdf-fuss">KINILAW · GÄNSEMARKT · HAMBURG</p>
+            </div>
+          </div>
+        </div>
+
+        <svg class="linien" id="linien" viewBox="0 0 1600 1000" aria-hidden="true"><path id="l1"/><path id="l2"/><circle id="c1" r="9"/><circle id="c2" r="9"/></svg>
+        <div class="schild schild--web" id="sweb"><small>WEBSITE</small><strong><s>12,00</s>12,50 €</strong></div>
+        <div class="schild schild--pdf" id="spdf"><small>DRUCKKARTE</small><strong><s>12,00</s>12,50 €</strong></div>
+      </div>
+
+      <div class="auftrag" id="auftrag"><small>DER PREIS ÄNDERT SICH</small><strong>Cloud 9</strong><p><s>12,00 €</s><i>→</i><b>12,50 €</b></p></div>
+      <div class="tafel" id="tafel"><div class="t"><small id="tk">SCHRITT 1 VON 3</small><strong id="tt">Preis ändern</strong><span id="ts">Im Werkzeug «Menüs» das Gericht öffnen.</span></div></div>
+      <div class="lauf" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+var H=document.documentElement,B=document.querySelector('.buehne'),W=document.querySelector('.welt'),TF=document.getElementById('tafel'),LA=document.querySelector('.lauf');
+var $=function(s){return document.getElementById(s)};
+/* Erster Blick: alles erst zeigen, wenn Bilder und Schrift geladen sind (Rückfall nach 2,5 s) */
+var bilder=[].slice.call(document.querySelectorAll('.ab img'));
+var geladen=Promise.all(bilder.map(function(i){return i.complete?1:new Promise(function(r){i.addEventListener('load',r);i.addEventListener('error',r)})}));
+var schrift=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+
+/* Bildschirme in ihren Geräten auf das Rechteck skalieren (feste Weltmasse, einmal) */
+[].forEach.call(document.querySelectorAll('.fix'),function(f){var b=+f.getAttribute('data-b'),p=f.parentElement;f.style.transform='scale('+(p.clientWidth/b)+')'});
+
+/* Kamera: ein Rechteck der Welt (x,y,b,h) füllt die Bühne */
+var klein=matchMedia('(max-width:760px)'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,jetzt=null;
+function w(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* frei: oben Platz für die Schritt-Tafel, unten für den Fortschritt lassen */
+function kam(r,ms,frei){jetzt=[r,frei];var bw=B.clientWidth,bh=B.clientHeight,ay=0,ah=bh;
+  if(frei){var o=TF.offsetTop;ay=o+TF.offsetHeight+o*.6;ah=bh-ay-(bh-LA.offsetTop)-o*.4}
+  var s=Math.min(bw/r[2],ah/r[3]),tx=bw/2-(r[0]+r[2]/2)*s,ty=ay+ah/2-(r[1]+r[3]/2)*s;
+  if(ms){W.style.setProperty('--kd',ms+'ms');W.classList.add('fahrt')}else W.classList.remove('fahrt');
+  W.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+s.toFixed(5)+')';return w(ms||0)}
+function weltRect(el,rand){var a=W.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/1600;rand=rand||0;
+  var x=(b.left-a.left)/k,y=(b.top-a.top)/k,bw=b.width/k,bh=b.height/k;return [x-bw*rand,y-bh*rand,bw*(1+2*rand),bh*(1+2*rand)]}
+function vereint(r1,r2){var x=Math.min(r1[0],r2[0]),y=Math.min(r1[1],r2[1]);return [x,y,Math.max(r1[0]+r1[2],r2[0]+r2[2])-x,Math.max(r1[1]+r1[3],r2[1]+r2[3])-y]}
+var GANZ=[10,40,1580,900],SCHIRM=[120,64,840,538];
+function ERGEBNIS(){return klein.matches?[1040,110,560,720]:[600,110,1000,625]}
+addEventListener('resize',function(){if(jetzt)kam(jetzt[0],0,jetzt[1])});
+
+var WZ=document.querySelector('.wz'),maus=$('maus'),ring=$('ring'),z1=$('z1'),zp=z1.querySelector('.wz-zp'),dlg=$('dlg'),feld=$('feld'),wert=$('wert'),vor=$('vorschau'),
+    sichern=$('sichern'),los=$('los'),leiste=$('leiste'),P=[$('pweb'),$('ppdf')],L=$('linien'),SW=$('sweb'),SP=$('spdf'),AU=$('auftrag'),
+    LS=[].slice.call(document.querySelectorAll('.lauf span'));
+/* Mauszeiger im Werkzeug (Masse 1200 × 777) */
+function lage(el,fx,fy){var a=WZ.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/1200;return {x:(b.left-a.left+b.width*fx)/k,y:(b.top-a.top+b.height*fy)/k}}
+var mx=1080,my=720;
+function setz(x,y,ms){maus.style.transition='opacity .3s,transform '+ms+'ms var(--hand)';maus.style.transform='translate('+(x-5)+'px,'+(y-2)+'px)';mx=x;my=y}
+function zu(el,fx,fy,ms){var p=lage(el,fx,fy);setz(p.x,p.y,ms);return w(ms+40)}
+function klick(){maus.classList.add('klick');ring.style.left=mx+'px';ring.style.top=my+'px';ring.classList.remove('los');void ring.offsetWidth;ring.classList.add('los');return w(130).then(function(){maus.classList.remove('klick')})}
+/* Schritt-Tafel und Fortschritt */
+var TX=[null,['SCHRITT 1 VON 3','Preis ändern','Im Werkzeug «Menüs» das Gericht öffnen und den neuen Preis eintragen.'],
+  ['SCHRITT 2 VON 3','Veröffentlichen','Ein Klick. Bis dahin bleibt die Änderung ein Entwurf.'],
+  ['SCHRITT 3 VON 3','Website und Druckkarte','Beide zeigen jetzt 12,50 €. Das PDF für die Druckerei ist neu erstellt.']];
+function schritt(n,d){LS.forEach(function(s,i){s.classList.remove('an');s.classList.toggle('durch',i<n-1)});
+  if(!n){TF.classList.remove('da');return Promise.resolve()}
+  var s=LS[n-1],i=s.querySelector('i');s.style.setProperty('--d',d+'ms');i.style.transition='none';void s.offsetWidth;s.classList.add('an');void s.offsetWidth;i.style.transition='';
+  var t=TX[n];if(!TF.classList.contains('da')){$('tk').textContent=t[0];$('tt').textContent=t[1];$('ts').textContent=t[2];TF.classList.add('da');return w(0)}
+  TF.classList.add('wechsel');return w(260).then(function(){$('tk').textContent=t[0];$('tt').textContent=t[1];$('ts').textContent=t[2];TF.classList.remove('wechsel')})}
+/* Linien vom Knopf «Veröffentlichen» zu den beiden Preisen */
+function linien(){var a=weltRect(los),b=weltRect(P[0]),c=weltRect(P[1]);var sx=a[0]+a[2]*.5,sy=a[1]+a[3]*.5;
+  function pfad(p,ex,ey,bog){p.setAttribute('d','M'+sx+' '+sy+' C '+(sx+bog)+' '+sy+', '+(ex-bog)+' '+ey+', '+ex+' '+ey);var l=p.getTotalLength();p.style.setProperty('--l',l)}
+  var hs=weltRect(document.querySelector('.hdy')),bl=weltRect(document.querySelector('.pdf'));
+  var bx=hs[0]-8,by=b[1]+b[3]/2,cx=bl[0]-8,cy=c[1]+c[3]/2;pfad($('l1'),bx,by,120);pfad($('l2'),cx,cy,200);
+  $('c1').setAttribute('cx',bx);$('c1').setAttribute('cy',by);$('c2').setAttribute('cx',cx);$('c2').setAttribute('cy',cy)}
+function grund(){dlg.classList.remove('auf');z1.classList.remove('gewaehlt','entwurf');zp.textContent='12,00 €';leiste.classList.remove('entwurf','fertig');
+  wert.textContent='12,00';wert.classList.remove('markiert','tippt');feld.classList.remove('fokus');vor.textContent='12,00 €';
+  P.forEach(function(p){p.classList.remove('um','blitz')});L.classList.remove('los');SW.classList.remove('da');SP.classList.remove('da');W.classList.remove('ergebnis');maus.classList.remove('da')}
+function ende(){grund();zp.textContent='12,50 €';leiste.classList.add('fertig');P.forEach(function(p){p.classList.add('um','blitz')});
+  SW.classList.add('da');SP.classList.add('da');W.classList.add('ergebnis');kam(ERGEBNIS(),0,klein.matches);linien();L.classList.add('los');LS.forEach(function(s){s.classList.add('durch')});
+  $('tk').textContent=TX[3][0];$('tt').textContent=TX[3][1];$('ts').textContent=TX[3][2];TF.classList.add('da')}
+
+var laeuft=false,sicht=false;
+async function lauf(){
+  laeuft=true;grund();schritt(0);setz(1080,720,0);
+  await kam(GANZ,0);
+  /* Auftrag */
+  AU.classList.add('da');await w(2300);AU.classList.remove('da');await w(250);
+  /* 1 Preis ändern: Kamera ins Werkzeug */
+  schritt(1,7800);await kam(SCHIRM,1300,true);
+  maus.classList.add('da');await zu(z1,.42,.5,900);await w(120);
+  await klick();await w(70);await klick();z1.classList.add('gewaehlt');await w(200);
+  dlg.classList.add('auf');await w(520);
+  await kam(weltRect($('panel'),.04),1000,true);
+  await zu(feld,.32,.5,650);await klick();feld.classList.add('fokus');await w(240);
+  wert.classList.add('markiert');await w(520);wert.classList.remove('markiert');wert.classList.add('tippt');
+  var neu='12,50',t='';for(var i=0;i<neu.length;i++){t+=neu[i];wert.textContent=t;vor.textContent=t+' €';await w(170)}
+  await w(500);wert.classList.remove('tippt');
+  await zu(sichern,.5,.55,650);await klick();sichern.classList.add('druck');await w(150);sichern.classList.remove('druck');
+  dlg.classList.remove('auf');z1.classList.remove('gewaehlt');z1.classList.add('entwurf');zp.textContent='12,50 €';leiste.classList.add('entwurf');
+  /* 2 Veröffentlichen: Kamera auf Liste und Leiste */
+  await kam(vereint(weltRect($('liste')),weltRect(leiste)).map(function(v,i){return i<2?v-14:v+28}),1000,true);
+  schritt(2,2600);await w(500);
+  await zu(los,.5,.55,850);await klick();los.classList.add('druck');await w(160);los.classList.remove('druck');
+  leiste.classList.remove('entwurf');leiste.classList.add('fertig');z1.classList.remove('entwurf');await w(650);
+  maus.classList.remove('da');
+  /* 3 Ergebnis: Kamera zurück, Linien, Preise springen um */
+  schritt(3,5600);kam(ERGEBNIS(),1400,klein.matches);W.classList.add('ergebnis');await w(950);
+  linien();L.classList.add('los');await w(900);
+  P.forEach(function(p){p.classList.add('um','blitz')});await w(250);
+  SW.classList.add('da');await w(140);SP.classList.add('da');
+  await w(4300);
+  /* leise zurück */
+  TF.classList.remove('da');SW.classList.remove('da');SP.classList.remove('da');L.classList.remove('los');await w(450);
+  laeuft=false;if(sicht)lauf();
+}
+function start(){
+  if(still){ende();return}
+  kam(GANZ,0);
+  if(!('IntersectionObserver' in window)){sicht=true;lauf();return}
+  new IntersectionObserver(function(E){sicht=E[0].isIntersecting;if(sicht&&!laeuft)lauf()},{threshold:.4}).observe(B);
+}
+Promise.race([Promise.all([geladen,schrift]),new Promise(function(r){setTimeout(r,2500)})]).then(function(){H.classList.remove('laed');start()});
+})();
+</script>
+</body>
+</html>

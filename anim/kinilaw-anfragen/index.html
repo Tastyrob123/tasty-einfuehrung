@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="de" class="laed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anfragen & Chat · Animation</title>
+<meta name="robots" content="noindex">
+<!-- 06.12.2026: eigene Animation für das Werkzeug «Inquiries & chat» von The Cat & Gun, im Kleid von KINILAW.
+     Ablauf wie im Werkzeug («How a question travels»): Gast fragt im Chat → keine Antwort → «An das Haus senden» → Posteingang
+     mit Seite und Uhrzeit → einmal beantworten → «Veröffentlichen» → der Chat gibt die Antwort jedem Gast, der fragt.
+     Antwort des Chats belegt in KINILAW by Tastyrob/BRIEF.md, Zeile 45: Hamburg Gänsemarkt, Take-away und Lieferung, Dine-in mit 10–12 Plätzen.
+     Bühne: Handy des Gastes links, Laptop mit dem Werkzeug, Handy eines anderen Gastes rechts. Linien mit Lichtpunkt zeigen den Weg der Frage. -->
+<style>
+@font-face{font-family:"Archivo";src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Instrument Sans";src:url(fonts/InstrumentSans-normal-400_600.woff2) format("woff2");font-weight:400 600;font-display:block}
+@font-face{font-family:"DM Mono";src:url(fonts/DMMono-normal-400.woff2) format("woff2");font-weight:400;font-display:block}
+:root{
+  --tablea:#4D230D;--dunkel:#2A1206;--nacht:#1D0C03;--kokos:#F9F4EA;--reis:#EFE6D5;--gold:#ECE2CF;--papier:#FFFDF8;--schale:#8A5A3B;--calamansi:#C4CD3E;--gruen:#8fbf6a;
+  --titel:"Archivo",system-ui,sans-serif;--sans:"Instrument Sans",system-ui,-apple-system,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --ein:cubic-bezier(.22,1,.36,1);--kam:cubic-bezier(.65,0,.25,1);--hand:cubic-bezier(.45,.05,.25,1);
+  --rand:clamp(16px,4vw,64px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kokos);color:var(--tablea);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+.in{width:min(100% - 2 * var(--rand),1320px);margin-inline:auto}
+html.laed .ab{opacity:0}
+.ab{transition:opacity .35s ease;padding:clamp(48px,7vw,104px) 0}
+
+.kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,72px);align-items:end;margin-bottom:clamp(28px,3.4vw,48px)}
+.kopf__k{font:400 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--schale);margin-bottom:18px}
+.kopf>div{container-type:inline-size}
+.kopf h2{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em;line-height:.94;font-size:min(13.5cqi,104px)}
+.kopf p{font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:30em;color:rgba(77,35,13,.82)}
+
+/* ===================== Bühne und Kamera ===================== */
+.buehne{position:relative;border-radius:clamp(20px,2.4vw,36px);overflow:hidden;aspect-ratio:16/10;
+  background:radial-gradient(90% 80% at 50% 38%,#f6efe2 0%,var(--reis) 60%,#e4d8c2 100%)}
+.buehne::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(img/tapete-hell.webp) center/220px auto;opacity:.18;mix-blend-mode:multiply;z-index:0}
+.welt{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;z-index:1;will-change:transform}
+.welt.fahrt{transition:transform var(--kd,1.3s) var(--kam)}
+.lap,.hdy{position:absolute}
+.lap{left:380px;top:150px;width:840px;height:702.4px;z-index:1}
+.hdy{top:300px;width:250px;height:438.3px;z-index:3;transition:transform .9s var(--ein)}
+.hdy--a{left:70px}
+.hdy--b{left:1280px}
+.lap__s,.hdy__s{position:absolute;overflow:hidden}
+.lap__s{left:9.7242%;top:2.0296%;width:80.5516%;height:62.3256%;border-radius:1.2% / 1.8%;background:var(--nacht)}
+.hdy__s{left:16.769%;top:9.372%;width:66.067%;height:81.282%;border-radius:13% / 6.2%;background:var(--kokos)}
+.lap__g,.hdy__g{position:relative;width:100%;height:auto;pointer-events:none;z-index:2}
+/* Schatten im Bild (Prüfpunkt 39): Schattenbilder hinter den Geräten, kein CSS-Schatten */
+.sch{position:absolute;max-width:none;pointer-events:none;z-index:-1}
+.lap .sch{left:-7.5%;top:-8.97%;width:115%;height:auto}
+.hdy .sch{left:-10.94%;top:-6.24%;width:121.88%;height:auto}
+.fix{position:absolute;left:0;top:0;transform-origin:0 0}
+.hdy.vorn{transform:translateY(-10px) scale(1.04)}
+
+/* Marke über dem Handy rechts */
+.wer{position:absolute;top:252px;z-index:4;font:400 13px/1 var(--mono);letter-spacing:.22em;color:var(--schale);white-space:nowrap;transition:opacity .5s,transform .6s var(--ein)}
+.wer--a{left:70px;width:250px;text-align:center}
+.wer--b{left:1280px;width:250px;text-align:center;opacity:0;transform:translateY(8px)}
+.wer--b.da{opacity:1;transform:none}
+
+/* Weg der Frage: Linie, die mit einem Lichtpunkt gezogen wird */
+.linien{position:absolute;left:0;top:0;width:1600px;height:1000px;z-index:4;pointer-events:none;overflow:visible}
+.linien path{fill:none;stroke:var(--tablea);stroke-width:3.5;stroke-linecap:round;opacity:.85}
+.linien .punkt{fill:var(--calamansi);stroke:var(--tablea);stroke-width:2.5;opacity:0}
+.linien .hof{fill:var(--calamansi);opacity:0}
+.linien .ziel{fill:var(--calamansi);stroke:var(--tablea);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.linien .ziel.da{animation:ziel .8s var(--ein) forwards}
+@keyframes ziel{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+
+/* Schilder am Ende */
+.schild{position:absolute;z-index:5;background:var(--tablea);color:var(--kokos);border-radius:20px;padding:14px 20px 16px;box-shadow:0 18px 30px rgba(42,18,6,.28);opacity:0;transform:translateY(14px) scale(.9);transition:opacity .45s,transform .7s var(--ein)}
+.schild small{display:block;font:400 11px/1 var(--mono);letter-spacing:.2em;color:var(--gold);margin-bottom:8px;white-space:nowrap}
+.schild strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;font-size:29px;line-height:1;letter-spacing:-.02em;white-space:nowrap;text-transform:uppercase}
+.schild strong s{font-size:17px;text-decoration-thickness:2px;opacity:.55;margin-right:10px;font-weight:600}
+.schild.da{opacity:1;transform:none}
+.schild--a{left:60px;top:760px}
+.schild--w{left:640px;top:788px}
+.schild--b{right:40px;top:760px}
+@media (max-width:760px){.schild--a,.schild--w{display:none}}
+
+/* Tafeln über der Welt */
+.auftrag{position:absolute;left:50%;bottom:max(7%,62px);z-index:6;width:min(86%,680px);transform:translateX(-50%);opacity:0;transition:opacity .5s;
+  background:var(--papier);border-radius:clamp(18px,2vw,28px);padding:clamp(20px,3vw,40px) clamp(22px,3.4vw,48px);box-shadow:0 30px 60px rgba(42,18,6,.22);text-align:center}
+.auftrag.da{opacity:1}
+.auftrag small{display:block;font:400 13px/1 var(--mono);letter-spacing:.26em;color:var(--schale);margin-bottom:clamp(10px,1.4vw,18px)}
+.auftrag strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(24px,3.6vw,50px);line-height:1.02;letter-spacing:-.02em}
+.auftrag p{margin-top:clamp(12px,1.6vw,20px);font-size:clamp(15px,1.5vw,19px);color:rgba(77,35,13,.75)}
+.tafel{position:absolute;left:clamp(12px,2vw,28px);top:clamp(12px,2vw,28px);z-index:6;background:var(--tablea);color:var(--kokos);border-radius:clamp(14px,1.6vw,22px);
+  padding:clamp(12px,1.4vw,20px) clamp(16px,1.8vw,26px) clamp(14px,1.6vw,22px);max-width:min(78%,560px);opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .6s var(--ein);box-shadow:0 16px 34px rgba(29,12,3,.3)}
+.tafel.da{opacity:1;transform:none}
+.tafel small{display:block;font:400 13px/1 var(--mono);letter-spacing:.24em;color:var(--gold);margin-bottom:clamp(6px,.8vw,10px)}
+.tafel strong{display:block;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(20px,2.7vw,40px);line-height:1;letter-spacing:-.02em}
+.tafel span{display:block;font-size:clamp(14px,1.2vw,16px);line-height:1.4;color:rgba(249,244,234,.8);margin-top:clamp(6px,.8vw,10px)}
+.tafel .t{transition:opacity .25s}
+.tafel.wechsel .t{opacity:0}
+.lauf{position:absolute;left:50%;bottom:clamp(12px,1.8vw,24px);transform:translateX(-50%);z-index:6;display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(255,253,248,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lauf span{position:relative;width:clamp(48px,6vw,86px);height:5px;border-radius:3px;background:rgba(77,35,13,.16);overflow:hidden}
+.lauf span i{position:absolute;inset:0;background:var(--tablea);transform:scaleX(0);transform-origin:0 50%}
+.lauf span.an i{transform:scaleX(1);transition:transform var(--d,2s) linear}
+.lauf span.durch i{transform:scaleX(1)}
+
+/* ===================== Werkzeug (1200 × 777, skaliert) ===================== */
+.wz{position:relative;width:1200px;height:777px;background:radial-gradient(120% 90% at 70% 0%,#3b1a09 0%,var(--dunkel) 46%,var(--nacht) 100%);color:var(--kokos);font-family:var(--sans);overflow:hidden}
+.wz-seite{position:absolute;left:20px;top:20px;bottom:20px;width:252px;border:1px solid rgba(249,244,234,.12);border-radius:24px;background:rgba(77,35,13,.28);padding:30px 18px 18px}
+.wz-logo{width:186px;margin:4px auto 0}
+.wz-ort{text-align:center;font:400 10px/1 var(--mono);letter-spacing:.32em;color:rgba(249,244,234,.62);margin:12px 0 22px;padding-bottom:20px;border-bottom:1px solid rgba(249,244,234,.12)}
+.wz-lab{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);letter-spacing:.24em;color:rgba(249,244,234,.55);padding:0 10px;margin-bottom:12px}
+.wz-nav{display:grid;gap:4px}
+.wz-n{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:11px 12px;border-radius:14px}
+.wz-n em{font:400 11px/24px var(--mono);font-style:normal;text-align:center;border:1px solid rgba(249,244,234,.22);border-radius:7px;height:26px}
+.wz-n strong{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.wz-n small{display:block;font-size:12px;line-height:1.35;color:rgba(249,244,234,.58);margin-top:2px}
+.wz-n.an{background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.wz-n.an em{border-color:rgba(77,35,13,.35)}
+.wz-n.an small{color:rgba(77,35,13,.7)}
+.wz-haupt{position:absolute;left:292px;right:20px;top:20px;bottom:20px}
+.wz-kopf{position:relative;height:190px;border-radius:24px;border:1px solid rgba(249,244,234,.12);overflow:hidden;background:linear-gradient(100deg,rgba(77,35,13,.55),rgba(42,18,6,.2));padding:24px 30px}
+.wz-kopf img{position:absolute;right:-70px;top:-120px;width:400px;height:400px;border-radius:50%;object-fit:cover}
+.wz-krumen{font:400 11px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.62)}
+.wz-titel{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em;font-size:56px;line-height:1;margin:10px 0 12px}
+.wz-satz{font-size:15px;line-height:1.45;max-width:440px;color:rgba(249,244,234,.8)}
+.wz-zwei{position:absolute;left:0;right:0;top:204px;bottom:76px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wz-box{border-radius:24px;border:1px solid rgba(249,244,234,.1);background:rgba(77,35,13,.22);padding:18px 18px;overflow:hidden}
+.wz-lk{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.wz-lk h3{font-family:var(--titel);font-weight:700;font-stretch:115%;font-size:19px;letter-spacing:-.01em}
+.wz-lk span{font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55)}
+.zahl{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:999px;background:rgba(249,244,234,.1);border:1px solid rgba(249,244,234,.18);font:400 16px/1 var(--mono);color:var(--kokos);transition:background .4s,color .4s,transform .4s var(--ein)}
+.zahl.puls{transform:scale(1.25);background:var(--calamansi);color:var(--tablea)}
+.wz-a,.wz-q{position:relative;height:84px;border-radius:16px;background:rgba(249,244,234,.04);border:1px solid rgba(249,244,234,.08);padding:12px 14px;margin-bottom:8px;transition:background .4s,border-color .4s}
+.wz-a small,.wz-q small{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);letter-spacing:.18em;color:rgba(249,244,234,.55);margin-bottom:7px}
+.wz-a strong,.wz-q strong{display:block;font-weight:500;font-size:15px;line-height:1.3}
+.wz-a p{font-size:12px;color:rgba(249,244,234,.58);margin-top:5px}
+.wz-neu{display:none}
+.wz-neu.da{display:block;animation:rein .6s var(--ein)}
+.wz-q.wz-neu.da{display:grid}
+.wz-neu:not(.da){display:none!important}
+.wz-lk{height:34px}
+.wz-neu.hell{background:rgba(196,205,62,.14);border-color:rgba(196,205,62,.55)}
+@keyframes rein{0%{opacity:0;transform:translateY(-14px) scale(.97)}100%{opacity:1;transform:none}}
+.tag{font:400 9.5px/1 var(--mono);letter-spacing:.18em;padding:4px 7px;border-radius:6px;border:1px solid rgba(249,244,234,.25);color:rgba(249,244,234,.8);white-space:nowrap}
+.tag--neu{background:var(--calamansi);border-color:transparent;color:var(--tablea)}
+.tag--ok{background:var(--gruen);border-color:transparent;color:var(--nacht)}
+.tag--ent{border-color:var(--calamansi);color:var(--calamansi)}
+.wz-q{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.wz-q .k{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:500;background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);white-space:nowrap;transition:transform .2s}
+.wz-q .k.druck{transform:scale(.92)}
+.wz-leiste{position:absolute;left:0;right:0;bottom:0;height:62px;border-radius:20px;background:rgba(29,12,3,.9);border:1px solid rgba(249,244,234,.12);display:flex;align-items:center;gap:14px;padding:0 10px 0 20px}
+.wz-punkt{width:9px;height:9px;border-radius:50%;background:var(--gruen);box-shadow:0 0 0 4px rgba(143,191,106,.16);transition:background .4s,box-shadow .4s;flex:none}
+.wz-leiste.entwurf .wz-punkt{background:var(--calamansi);box-shadow:0 0 0 4px rgba(196,205,62,.2)}
+.wz-st{position:relative;flex:1;height:40px}
+.wz-st div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;transition:opacity .35s,transform .35s}
+.wz-st strong{font-weight:500;font-size:14px;line-height:1.3}
+.wz-st small{font-size:12px;color:rgba(249,244,234,.6);line-height:1.3}
+.wz-st .b,.wz-st .c{opacity:0;transform:translateY(8px)}
+.wz-leiste.entwurf .wz-st .a,.wz-leiste.fertig .wz-st .a{opacity:0;transform:translateY(-8px)}
+.wz-leiste.entwurf .wz-st .b{opacity:1;transform:none}
+.wz-leiste.fertig .wz-st .c{opacity:1;transform:none}
+.wz-k{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-size:13.5px;font-weight:500;border:1px solid rgba(249,244,234,.18);color:var(--kokos);white-space:nowrap;transition:opacity .35s,transform .2s,box-shadow .35s}
+.wz-k svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.wz-k--los{background:linear-gradient(180deg,#f1e7d6,#cdb395);color:var(--tablea);border-color:transparent;opacity:.38}
+.wz-leiste.entwurf .wz-k--los{opacity:1;box-shadow:0 0 0 5px rgba(196,205,62,.28)}
+.wz-k.druck{transform:scale(.94)}
+.wz-dlg{position:absolute;inset:0;background:rgba(18,7,1,.62);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;z-index:5}
+.wz-dlg.auf{opacity:1;visibility:visible;transition:opacity .35s}
+.wz-p{width:780px;border-radius:26px;background:linear-gradient(180deg,#331606,var(--dunkel));border:1px solid rgba(249,244,234,.16);padding:30px 32px 26px;transform:translateY(18px) scale(.98);transition:transform .5s var(--ein)}
+.wz-dlg.auf .wz-p{transform:none}
+.wz-p h3{font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:28px;letter-spacing:-.01em}
+.wz-p>p{font-size:13px;color:rgba(249,244,234,.62);margin:8px 0 20px}
+.wz-f{margin-bottom:14px}
+.wz-f label{display:block;font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55);margin-bottom:8px}
+.wz-f>div{min-height:42px;border-radius:12px;background:rgba(29,12,3,.7);border:1px solid rgba(249,244,234,.14);display:flex;align-items:center;padding:0 14px;font-size:14px;transition:border-color .3s,box-shadow .3s}
+.wz-f>div.hoch{min-height:70px;align-items:flex-start;padding-top:12px;line-height:1.45}
+.wz-f>div.fokus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(236,226,207,.14)}
+.wz-wert{position:relative}
+.wz-wert.tippt::after{content:"";display:inline-block;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-2px;background:var(--kokos);animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wz-vs{font:400 10px/1 var(--mono);letter-spacing:.22em;color:rgba(249,244,234,.55);margin:4px 0 10px}
+.wz-vk{display:grid;gap:8px;border-radius:16px;background:var(--kokos);color:var(--tablea);padding:16px 18px}
+.wz-vk .bq{justify-self:end;background:var(--tablea);color:var(--kokos);border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:13px}
+.wz-vk .ba{justify-self:start;max-width:86%;background:var(--reis);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13px;min-height:35px}
+.wz-fuss{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.wz-maus{position:absolute;left:0;top:0;width:24px;height:24px;z-index:9;pointer-events:none;opacity:0;transition:opacity .3s}
+.wz-maus.da{opacity:1}
+.wz-maus svg{width:24px;height:24px;transition:transform .12s ease}
+.wz-maus.klick svg{transform:scale(.82)}
+.wz-ring{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(236,226,207,.9);opacity:0;z-index:8;pointer-events:none}
+.wz-ring.los{animation:ring .55s ease-out}
+@keyframes ring{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(1.2)}}
+
+/* ===================== Website mit Chat am Handy (390 × 841) ===================== */
+.web{position:relative;width:390px;height:841px;background:var(--kokos);color:var(--tablea);overflow:hidden;font-family:var(--sans)}
+.web-kopf{display:flex;justify-content:space-between;align-items:center;padding:58px 22px 16px;border-bottom:1px solid rgba(77,35,13,.12)}
+.web-kopf img{width:128px}
+.web-kopf span{display:grid;gap:5px}
+.web-kopf span i{display:block;width:22px;height:1.5px;background:var(--tablea)}
+.web-bild{position:relative;height:250px}
+.web-bild img{width:100%;height:100%;object-fit:cover;opacity:.55}
+.web-bild h3{position:absolute;left:22px;bottom:16px;font-family:var(--titel);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:40px;line-height:1;letter-spacing:-.02em}
+.chat{position:absolute;left:10px;right:10px;top:352px;bottom:14px;background:var(--papier);border-radius:28px;border:1px solid rgba(77,35,13,.14);display:flex;flex-direction:column;overflow:hidden}
+.chat-k{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(77,35,13,.1);font:400 12px/1 var(--mono);letter-spacing:.2em}
+.chat-k i{font-style:normal;font-size:18px;opacity:.55}
+.chat-m{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:16px 16px 6px;overflow:hidden}
+.bb{max-width:84%;padding:12px 16px;border-radius:20px;font-size:17px;line-height:1.38}
+.bb.haus{align-self:flex-start;background:var(--reis);border-bottom-left-radius:6px}
+.bb.gast{align-self:flex-end;background:var(--tablea);color:var(--kokos);border-bottom-right-radius:6px}
+.bb.hell{box-shadow:0 0 0 4px var(--calamansi)}
+.m{display:none}
+.m.da{display:block;animation:auf .45s var(--ein)}
+@keyframes auf{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
+.punkte{display:none;align-self:flex-start;gap:6px;padding:16px 18px;border-radius:20px;background:var(--reis);border-bottom-left-radius:6px}
+.punkte.da{display:flex}
+.punkte i{width:8px;height:8px;border-radius:50%;background:var(--schale);animation:hops 1s infinite}
+.punkte i:nth-child(2){animation-delay:.15s}.punkte i:nth-child(3){animation-delay:.3s}
+@keyframes hops{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.sende{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 16px;border-radius:999px;background:var(--calamansi);color:var(--tablea);font-size:15px;font-weight:600;transition:transform .2s,background .4s}
+.sende.druck{transform:scale(.93)}
+.sende.weg{background:var(--tablea);color:var(--kokos)}
+.chat-e{display:flex;align-items:center;gap:10px;margin:8px 12px 12px;min-height:56px;border-radius:999px;border:1.5px solid rgba(77,35,13,.25);padding:6px 6px 6px 18px;font-size:17px}
+.chat-e span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.chat-e span:empty::before{content:"Ihre Frage";opacity:.45}
+.chat-e span.tippt::after{content:"";display:inline-block;width:1.5px;height:1.05em;margin-left:1px;vertical-align:-2px;background:var(--tablea);animation:blink .9s steps(1) infinite}
+.chat-e b{flex:none;width:42px;height:42px;border-radius:50%;background:var(--tablea);display:grid;place-items:center;transition:transform .2s}
+.chat-e b svg{width:18px;height:18px;fill:none;stroke:var(--kokos);stroke-width:2}
+.chat-e b.druck{transform:scale(.88)}
+.tap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(77,35,13,.18);border:3px solid rgba(77,35,13,.55);opacity:0;pointer-events:none;z-index:5}
+.tap.los{animation:tap .5s ease-out}
+@keyframes tap{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.15)}}
+
+@media (max-width:760px){
+  .kopf{grid-template-columns:1fr;align-items:start}
+  .buehne{aspect-ratio:4/5}
+  .lauf span{width:56px}
+  .tafel span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.welt.fahrt{transition:none}}
+</style>
+</head>
+<body>
+<section class="ab">
+  <div class="in">
+    <header class="kopf">
+      <div><p class="kopf__k">Werkzeug · Anfragen &amp; Chat</p><h2>Anfragen &amp; Chat</h2></div>
+      <p>Ein Gast fragt im Chat der Website etwas, das der Chat noch nicht weiss. Das Team beantwortet die Frage einmal im Werkzeug. Danach bekommt jeder Gast, der dasselbe fragt, die Antwort sofort.</p>
+    </header>
+
+    <div class="buehne" aria-label="Animation: Ein Gast fragt im Chat, ob man bei KINILAW vor Ort essen kann. Der Chat hat keine Antwort, der Gast sendet die Frage an das Haus. Im Werkzeug wird sie einmal beantwortet und veröffentlicht. Ein anderer Gast fragt dasselbe und bekommt die Antwort sofort.">
+      <div class="welt" data-massstab>
+
+        <p class="wer wer--a">GAST · WEBSITE</p>
+        <p class="wer wer--b" id="werb">ANDERER GAST · SPÄTER</p>
+
+        <!-- Handy des ersten Gastes -->
+        <div class="hdy hdy--a" id="hdya">
+          <img class="sch" src="img/schatten-klein.webp" width="780" height="1262" alt="">
+          <div class="hdy__s"><div class="fix" data-b="390">
+            <div class="web" id="weba">
+              <div class="web-kopf"><img src="img/3-schriftzug-tablea.svg" alt="KINILAW" width="128" height="14"><span><i></i><i></i></span></div>
+              <div class="web-bild"><img src="img/k01.jpg" alt="" width="640" height="427"></div>
+              <div class="chat">
+                <p class="chat-k">KINILAW · CHAT <i>×</i></p>
+                <div class="chat-m">
+                  <p class="bb haus">Hallo. Ich antworte mit dem, was KINILAW hinterlegt hat.</p>
+                  <p class="bb gast m" id="a1">Kann ich bei euch auch vor Ort essen?</p>
+                  <p class="punkte" id="a2"><i></i><i></i><i></i></p>
+                  <div class="bb haus m" id="a3">Dazu habe ich noch keine Antwort.<br><span class="sende" id="sende">An das Haus senden</span></div>
+                </div>
+                <div class="chat-e"><span id="ea"></span><b id="pa"><svg viewBox="0 0 18 18"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5"/></svg></b></div>
+              </div>
+              <i class="tap" id="tapa"></i>
+            </div>
+          </div></div>
+          <img class="hdy__g" src="img/handy.webp" width="640" height="1122" alt="">
+        </div>
+
+        <!-- Laptop mit dem Werkzeug «Gäste» -->
+        <div class="lap">
+          <img class="sch" src="img/schatten-gross.webp" width="1840" height="1578" alt="">
+          <div class="lap__s"><div class="fix" data-b="1200">
+            <div class="wz">
+              <aside class="wz-seite">
+                <img class="wz-logo" src="img/3-schriftzug-kokos.svg" alt="KINILAW" width="186" height="20">
+                <p class="wz-ort">SIARGAO ◇ HAMBURG</p>
+                <p class="wz-lab"><span>WERKZEUGE</span><span>TASTEN 1–6</span></p>
+                <nav class="wz-nav">
+                  <div class="wz-n"><em>1</em><div><strong>Website</strong><small>Texte, Fotos, Zeiten</small></div></div>
+                  <div class="wz-n"><em>2</em><div><strong>Menüs</strong><small>Gerichte mit Preisen</small></div></div>
+                  <div class="wz-n an"><em>3</em><div><strong>Gäste</strong><small>Anfragen und der Chat</small></div></div>
+                  <div class="wz-n"><em>4</em><div><strong>Markenbuch</strong><small>Logo, Farben, Schrift, Fotos</small></div></div>
+                  <div class="wz-n"><em>5</em><div><strong>Drucksachen</strong><small>Aushänge, Karten, Beiträge</small></div></div>
+                  <div class="wz-n"><em>6</em><div><strong>Besucher</strong><small>Besuche der Website</small></div></div>
+                </nav>
+              </aside>
+              <main class="wz-haupt">
+                <header class="wz-kopf">
+                  <img src="img/k05.jpg" alt="" width="400" height="400">
+                  <p class="wz-krumen">ANFRAGEN &amp; CHAT · KINILAW HAMBURG</p>
+                  <h3 class="wz-titel">Gäste</h3>
+                  <p class="wz-satz">Einmal antworten. Nach «Veröffentlichen» gibt der Chat die Antwort jedem Gast, der fragt.</p>
+                </header>
+                <div class="wz-zwei">
+                  <section class="wz-box" id="eingang">
+                    <div class="wz-lk"><h3>Posteingang</h3><span>GÄSTE ZUERST</span></div>
+                    <div class="wz-a wz-neu" id="neu"><small><span>OHNE NAMEN · SEITE KARTE</span><span class="tag tag--neu">NEU</span></small><strong>Kann ich bei euch auch vor Ort essen?</strong><p>Gerade eben · aus dem Chat</p></div>
+                    <div class="wz-a"><small><span>MILA · INSTAGRAM</span><span class="tag">GELESEN</span></small><strong>Liefert ihr auch nach Altona?</strong><p>Heute, 12:10 · Seite Start</p></div>
+                    <div class="wz-a"><small><span>OHNE NAMEN · SEITE KARTE</span><span class="tag">GELESEN</span></small><strong>Ist die Rock Island Bowl ohne Fisch?</strong><p>Gestern, 19:42 · aus dem Chat</p></div>
+                  </section>
+                  <section class="wz-box" id="fragen">
+                    <div class="wz-lk"><h3>Fragen ohne Antwort</h3><span class="zahl" id="zahl">2</span></div>
+                    <div class="wz-q wz-neu" id="qneu"><div><small><span>AUS DEM CHAT</span></small><strong>Kann ich bei euch auch vor Ort essen?</strong></div><span class="k" id="antw">Antworten</span></div>
+                    <div class="wz-q"><div><small><span>AUS DEM CHAT</span></small><strong>Liefert ihr auch nach Altona?</strong></div><span class="tag">KEINE ANTWORT</span></div>
+                    <div class="wz-q"><div><small><span>AUS DEM CHAT</span></small><strong>Ist die Rock Island Bowl ohne Fisch?</strong></div><span class="tag">KEINE ANTWORT</span></div>
+                  </section>
+                </div>
+                <footer class="wz-leiste" id="leiste">
+                  <span class="wz-punkt"></span>
+                  <div class="wz-st">
+                    <div class="a"><strong>Chat · alles veröffentlicht</strong><small>Der Chat antwortet mit dem veröffentlichten Stand.</small></div>
+                    <div class="b"><strong>1 Antwort · Entwurf</strong><small>Der Chat kennt sie erst nach «Veröffentlichen».</small></div>
+                    <div class="c"><strong>Veröffentlicht · gerade eben</strong><small>Der Chat gibt die Antwort jedem Gast, der fragt.</small></div>
+                  </div>
+                  <span class="wz-k">Chat testen</span>
+                  <span class="wz-k wz-k--los" id="los"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>Veröffentlichen</span>
+                </footer>
+              </main>
+
+              <div class="wz-dlg" id="dlg">
+                <div class="wz-p" id="panel">
+                  <h3>Antwort schreiben</h3>
+                  <p>Die Antwort gilt für diese Frage und für ähnliche Fragen im Chat.</p>
+                  <div class="wz-f"><label>FRAGE</label><div>Kann ich bei euch auch vor Ort essen?</div></div>
+                  <div class="wz-f"><label>ANTWORT</label><div class="hoch" id="feld"><span class="wz-wert" id="wert"></span></div></div>
+                  <p class="wz-vs">SO ANTWORTET DER CHAT</p>
+                  <div class="wz-vk"><span class="bq">Kann ich bei euch auch vor Ort essen?</span><span class="ba" id="vorschau"></span></div>
+                  <div class="wz-fuss"><span class="wz-k">Abbrechen</span><span class="wz-k wz-k--los" id="sichern" style="opacity:1"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>Speichern</span></div>
+                </div>
+              </div>
+
+              <div class="wz-ring" id="ring"></div>
+              <div class="wz-maus" id="maus"><svg viewBox="0 0 24 24"><path d="M5.5 2.5v16.2l4.3-3.6 2.9 6.6 2.6-1.1-2.9-6.5 5.9-.4z" fill="rgba(0,0,0,.35)" transform="translate(.9 1.6)"/><path d="M5.5 2.5v16.2l4.3-3.6 2.9 6.6 2.6-1.1-2.9-6.5 5.9-.4z" fill="#F9F4EA" stroke="#1D0C03" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+            </div>
+          </div></div>
+          <img class="lap__g" src="img/laptop.webp" width="1600" height="1338" alt="">
+        </div>
+
+        <!-- Handy eines anderen Gastes -->
+        <div class="hdy hdy--b" id="hdyb">
+          <img class="sch" src="img/schatten-klein.webp" width="780" height="1262" alt="">
+          <div class="hdy__s"><div class="fix" data-b="390">
+            <div class="web" id="webb">
+              <div class="web-kopf"><img src="img/3-schriftzug-tablea.svg" alt="KINILAW" width="128" height="14"><span><i></i><i></i></span></div>
+              <div class="web-bild"><img src="img/k03.jpg" alt="" width="640" height="427"></div>
+              <div class="chat">
+                <p class="chat-k">KINILAW · CHAT <i>×</i></p>
+                <div class="chat-m">
+                  <p class="bb haus">Hallo. Ich antworte mit dem, was KINILAW hinterlegt hat.</p>
+                  <p class="bb gast m" id="b1">Kann ich bei euch auch vor Ort essen?</p>
+                  <p class="punkte" id="b2"><i></i><i></i><i></i></p>
+                  <p class="bb haus m" id="b3">Ja. Am Gänsemarkt gibt es 10 bis 12 Plätze. Alles gibt es auch zum Mitnehmen.</p>
+                </div>
+                <div class="chat-e"><span id="eb"></span><b id="pb"><svg viewBox="0 0 18 18"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5"/></svg></b></div>
+              </div>
+              <i class="tap" id="tapb"></i>
+            </div>
+          </div></div>
+          <img class="hdy__g" src="img/handy.webp" width="640" height="1122" alt="">
+        </div>
+
+        <svg class="linien" id="linien" viewBox="0 0 1600 1000" aria-hidden="true">
+          <path id="l1"/><path id="l2"/>
+          <circle class="ziel" id="z1" r="9"/><circle class="ziel" id="z2" r="9"/>
+          <circle class="hof" id="h1" r="22"/><circle class="punkt" id="p1" r="10"/>
+        </svg>
+        <div class="schild schild--a" id="sa"><small>OHNE ANTWORT</small><strong>An das Haus</strong></div>
+        <div class="schild schild--w" id="sw"><small>FRAGEN OHNE ANTWORT</small><strong><s>3</s>2</strong></div>
+        <div class="schild schild--b" id="sb"><small>ANDERER GAST</small><strong>Antwort sofort</strong></div>
+      </div>
+
+      <div class="auftrag" id="auftrag"><small>EIN GAST FRAGT IM CHAT</small><strong>«Kann ich bei euch auch vor Ort essen?»</strong><p>Der Chat kennt die Antwort noch nicht.</p></div>
+      <div class="tafel" id="tafel"><div class="t"><small id="tk">SCHRITT 1 VON 3</small><strong id="tt">Ein Gast fragt</strong><span id="ts"></span></div></div>
+      <div class="lauf" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+var H=document.documentElement,B=document.querySelector('.buehne'),W=document.querySelector('.welt'),TF=document.getElementById('tafel'),LA=document.querySelector('.lauf');
+var $=function(s){return document.getElementById(s)};
+var bilder=[].slice.call(document.querySelectorAll('.ab img'));
+var geladen=Promise.all(bilder.map(function(i){return i.complete?1:new Promise(function(r){i.addEventListener('load',r);i.addEventListener('error',r)})}));
+var schrift=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+[].forEach.call(document.querySelectorAll('.fix'),function(f){var b=+f.getAttribute('data-b'),p=f.parentElement;f.style.transform='scale('+(p.clientWidth/b)+')'});
+
+var klein=matchMedia('(max-width:760px)'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,jetzt=null;
+function w(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function kam(r,ms,frei){jetzt=[r,frei];var bw=B.clientWidth,bh=B.clientHeight,ay=0,ah=bh;
+  if(frei){var o=TF.offsetTop;ay=o+TF.offsetHeight+o*.6;ah=bh-ay-(bh-LA.offsetTop)-o*.4}
+  var s=Math.min(bw/r[2],ah/r[3]),tx=bw/2-(r[0]+r[2]/2)*s,ty=ay+ah/2-(r[1]+r[3]/2)*s;
+  if(ms){W.style.setProperty('--kd',ms+'ms');W.classList.add('fahrt')}else W.classList.remove('fahrt');
+  W.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+s.toFixed(5)+')';return w(ms||0)}
+function weltRect(el,rand){var a=W.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/1600;rand=rand||0;
+  var x=(b.left-a.left)/k,y=(b.top-a.top)/k,bw=b.width/k,bh=b.height/k;return [x-bw*rand,y-bh*rand,bw*(1+2*rand),bh*(1+2*rand)]}
+function vereint(r1,r2){var x=Math.min(r1[0],r2[0]),y=Math.min(r1[1],r2[1]);return [x,y,Math.max(r1[0]+r1[2],r2[0]+r2[2])-x,Math.max(r1[1]+r1[3],r2[1]+r2[3])-y]}
+function rand(r,p){return [r[0]-p,r[1]-p,r[2]+2*p,r[3]+2*p]}
+var GANZ=[20,140,1560,820],SCHIRM=[440,152,690,446];
+function END(){return klein.matches?[690,230,890,640]:GANZ}
+addEventListener('resize',function(){if(jetzt)kam(jetzt[0],0,jetzt[1])});
+
+var WZ=document.querySelector('.wz'),maus=$('maus'),ring=$('ring'),dlg=$('dlg'),feld=$('feld'),wert=$('wert'),vor=$('vorschau'),sichern=$('sichern'),los=$('los'),leiste=$('leiste'),
+    neu=$('neu'),qneu=$('qneu'),antw=$('antw'),zahl=$('zahl'),HA=$('hdya'),HB=$('hdyb'),L=$('linien'),AU=$('auftrag'),LS=[].slice.call(document.querySelectorAll('.lauf span'));
+/* Maus im Werkzeug (1200 × 777) */
+function lage(el,fx,fy){var a=WZ.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/1200;return {x:(b.left-a.left+b.width*fx)/k,y:(b.top-a.top+b.height*fy)/k}}
+var mx=1080,my=720;
+function setz(x,y,ms){maus.style.transition='opacity .3s,transform '+ms+'ms var(--hand)';maus.style.transform='translate('+(x-5)+'px,'+(y-2)+'px)';mx=x;my=y}
+function zu(el,fx,fy,ms){var p=lage(el,fx,fy);setz(p.x,p.y,ms);return w(ms+40)}
+function klick(){maus.classList.add('klick');ring.style.left=mx+'px';ring.style.top=my+'px';ring.classList.remove('los');void ring.offsetWidth;ring.classList.add('los');return w(130).then(function(){maus.classList.remove('klick')})}
+/* Finger am Handy (390 × 841) */
+function tippe(web,tap,el){var a=web.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/390;tap.style.left=((b.left-a.left+b.width/2)/k)+'px';tap.style.top=((b.top-a.top+b.height/2)/k)+'px';
+  tap.classList.remove('los');void tap.offsetWidth;tap.classList.add('los');el.classList.add('druck');return w(170).then(function(){el.classList.remove('druck')})}
+async function schreibe(el,text,ms){el.classList.add('tippt');var t='';for(var i=0;i<text.length;i++){t+=text[i];el.textContent=t;await w(ms)}el.classList.remove('tippt')}
+
+var TX=[null,['SCHRITT 1 VON 3','Ein Gast fragt','Der Chat auf der Website hat dazu keine Antwort. Der Gast schickt die Frage an das Haus.'],
+  ['SCHRITT 2 VON 3','Einmal beantworten','Die Frage steht im Posteingang, mit Seite und Uhrzeit. Antwort schreiben und veröffentlichen.'],
+  ['SCHRITT 3 VON 3','Der nächste Gast','Fragt ein anderer Gast dasselbe, antwortet der Chat sofort.']];
+function schritt(n,d){LS.forEach(function(s,i){s.classList.remove('an');s.classList.toggle('durch',i<n-1)});
+  if(!n){TF.classList.remove('da');return Promise.resolve()}
+  var s=LS[n-1],i=s.querySelector('i');s.style.setProperty('--d',d+'ms');i.style.transition='none';void s.offsetWidth;s.classList.add('an');void s.offsetWidth;i.style.transition='';
+  var t=TX[n];if(!TF.classList.contains('da')){$('tk').textContent=t[0];$('tt').textContent=t[1];$('ts').textContent=t[2];TF.classList.add('da');return w(0)}
+  TF.classList.add('wechsel');return w(260).then(function(){$('tk').textContent=t[0];$('tt').textContent=t[1];$('ts').textContent=t[2];TF.classList.remove('wechsel')})}
+
+/* Weg der Frage: Linie wird mit dem Lichtpunkt gezogen */
+function bahn(p,a,b,bog){var d='M'+a[0]+' '+a[1]+' C '+(a[0]+bog)+' '+(a[1]-bog*.35)+', '+(b[0]-bog)+' '+(b[1]-bog*.35)+', '+b[0]+' '+b[1];p.setAttribute('d',d);var l=p.getTotalLength();p.style.strokeDasharray=l+' '+l;p.style.strokeDashoffset=l;return l}
+function mitte(r,fx,fy){return [r[0]+r[2]*fx,r[1]+r[3]*fy]}
+function wege(){var s=weltRect($('sende')),hs=weltRect(HA.querySelector('.hdy__s')),n=weltRect(neu.style.display==='none'?qneu:$('eingang')),ls=weltRect(los),hb=weltRect(HB.querySelector('.hdy__s'));
+  var a1=[hs[0]+hs[2]+4,s[1]+s[3]/2],b1=[n[0]+30,n[1]+60];
+  var a2=mitte(ls,.5,.5),b2=[hb[0]-4,hb[1]+hb[3]*.62];
+  return [[a1,b1,150],[a2,b2,170]]}
+function zieh(nr,ms){var g=wege()[nr-1],p=$('l'+nr),z=$('z'+nr),pk=$('p1'),hf=$('h1'),l=bahn(p,g[0],g[1],g[2]);
+  z.setAttribute('cx',g[1][0]);z.setAttribute('cy',g[1][1]);z.classList.remove('da');
+  return new Promise(function(fertig){var t0=performance.now();pk.style.opacity=1;hf.style.opacity=.35;
+    (function f(t){var e=Math.min(1,(t-t0)/ms),k=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2,pt=p.getPointAtLength(l*k);
+      p.style.strokeDashoffset=l*(1-k);pk.setAttribute('cx',pt.x);pk.setAttribute('cy',pt.y);hf.setAttribute('cx',pt.x);hf.setAttribute('cy',pt.y);
+      if(e<1)requestAnimationFrame(f);else{pk.style.opacity=0;hf.style.opacity=0;z.classList.add('da');fertig()}})(t0)})}
+function wegeFertig(){[1,2].forEach(function(nr){var g=wege()[nr-1],p=$('l'+nr),z=$('z'+nr);bahn(p,g[0],g[1],g[2]);p.style.strokeDashoffset=0;z.setAttribute('cx',g[1][0]);z.setAttribute('cy',g[1][1]);z.classList.add('da')})}
+
+function grund(){['a1','a3','b1','b3'].forEach(function(i){$(i).classList.remove('da','hell')});$('a2').classList.remove('da');$('b2').classList.remove('da');
+  $('sende').classList.remove('weg');$('sende').textContent='An das Haus senden';$('ea').textContent='';$('eb').textContent='';
+  neu.classList.remove('da','hell');qneu.classList.remove('da');antw.className='k';antw.textContent='Antworten';zahl.textContent='2';zahl.classList.remove('puls');
+  dlg.classList.remove('auf');wert.textContent='';vor.textContent='';feld.classList.remove('fokus');leiste.classList.remove('entwurf','fertig');maus.classList.remove('da');
+  ['l1','l2'].forEach(function(i){var p=$(i);p.removeAttribute('d');p.style.strokeDashoffset='';p.style.strokeDasharray=''});['z1','z2'].forEach(function(i){$(i).classList.remove('da')});
+  ['sa','sw','sb'].forEach(function(i){$(i).classList.remove('da')});$('werb').classList.remove('da');HA.classList.remove('vorn');HB.classList.remove('vorn')}
+var ANTWORT='Ja. Am Gänsemarkt gibt es 10 bis 12 Plätze. Alles gibt es auch zum Mitnehmen.';
+function ende(){grund();$('a1').classList.add('da');$('a3').classList.add('da');$('sende').classList.add('weg');$('sende').textContent='Gesendet ✓';
+  neu.classList.add('da');qneu.classList.add('da');antw.className='tag tag--ok';antw.textContent='BEANTWORTET';zahl.textContent='2';leiste.classList.add('fertig');
+  $('b1').classList.add('da');$('b3').classList.add('da','hell');$('werb').classList.add('da');kam(END(),0,true);wegeFertig();
+  ['sa','sw','sb'].forEach(function(i){$(i).classList.add('da')});LS.forEach(function(s){s.classList.add('durch')});
+  $('tk').textContent=TX[3][0];$('tt').textContent=TX[3][1];$('ts').textContent=TX[3][2];TF.classList.add('da')}
+
+var laeuft=false,sicht=false;
+async function lauf(){
+  laeuft=true;grund();schritt(0);setz(1080,720,0);
+  await kam(GANZ,0);
+  AU.classList.add('da');await w(2400);AU.classList.remove('da');await w(250);
+  /* 1 Ein Gast fragt */
+  schritt(1,9200);HA.classList.add('vorn');await kam(rand(weltRect(HA.querySelector('.chat')),14),1200,true);
+  await schreibe($('ea'),'Kann ich bei euch auch vor Ort essen?',45);await w(250);
+  await tippe($('weba'),$('tapa'),$('pa'));$('ea').textContent='';$('a1').classList.add('da');await w(450);
+  $('a2').classList.add('da');await w(900);$('a2').classList.remove('da');$('a3').classList.add('da');await w(1100);
+  await tippe($('weba'),$('tapa'),$('sende'));$('sende').classList.add('weg');$('sende').textContent='Gesendet ✓';await w(450);
+  HA.classList.remove('vorn');
+  await kam(rand(vereint(weltRect(HA),weltRect($('eingang'))),30),1100,true);
+  await zieh(1,1300);neu.classList.add('da','hell');qneu.classList.add('da');zahl.textContent='3';zahl.classList.add('puls');await w(500);zahl.classList.remove('puls');await w(700);
+  /* 2 Einmal beantworten */
+  schritt(2,10800);await kam(SCHIRM,1200,true);neu.classList.remove('hell');
+  maus.classList.add('da');await zu(antw,.5,.5,900);await klick();antw.classList.add('druck');await w(150);antw.classList.remove('druck');
+  dlg.classList.add('auf');await w(500);await kam(weltRect($('panel'),.04),1000,true);
+  await zu(feld,.25,.4,600);await klick();feld.classList.add('fokus');await w(200);
+  wert.classList.add('tippt');var t='';for(var i=0;i<ANTWORT.length;i++){t+=ANTWORT[i];wert.textContent=t;vor.textContent=t;await w(32)}wert.classList.remove('tippt');await w(500);
+  await zu(sichern,.5,.55,600);await klick();sichern.classList.add('druck');await w(150);sichern.classList.remove('druck');
+  dlg.classList.remove('auf');antw.className='tag tag--ent';antw.textContent='ENTWURF';leiste.classList.add('entwurf');
+  await kam(rand(vereint(weltRect($('fragen')),weltRect(leiste)),16),1000,true);await w(300);
+  await zu(los,.5,.55,800);await klick();los.classList.add('druck');await w(160);los.classList.remove('druck');
+  leiste.classList.remove('entwurf');leiste.classList.add('fertig');antw.className='tag tag--ok';antw.textContent='BEANTWORTET';zahl.textContent='2';zahl.classList.add('puls');await w(600);zahl.classList.remove('puls');
+  maus.classList.remove('da');await w(300);
+  /* 3 Der nächste Gast */
+  schritt(3,9800);await kam(rand(vereint(weltRect(los),weltRect(HB)),40),1200,true);$('werb').classList.add('da');
+  await zieh(2,1200);await w(200);
+  HB.classList.add('vorn');await kam(rand(weltRect(HB.querySelector('.chat')),14),1000,true);
+  await schreibe($('eb'),'Kann ich bei euch auch vor Ort essen?',38);await w(200);
+  await tippe($('webb'),$('tapb'),$('pb'));$('eb').textContent='';$('b1').classList.add('da');await w(400);
+  $('b2').classList.add('da');await w(450);$('b2').classList.remove('da');$('b3').classList.add('da','hell');await w(1500);
+  HB.classList.remove('vorn');await kam(END(),1300,true);wegeFertig();
+  $('sa').classList.add('da');await w(160);$('sw').classList.add('da');await w(160);$('sb').classList.add('da');
+  await w(4600);
+  TF.classList.remove('da');['sa','sw','sb'].forEach(function(i){$(i).classList.remove('da')});await w(450);
+  laeuft=false;if(sicht)lauf();
+}
+function start(){
+  if(still){ende();return}
+  kam(GANZ,0);
+  if(!('IntersectionObserver' in window)){sicht=true;lauf();return}
+  new IntersectionObserver(function(E){sicht=E[0].isIntersecting;if(sicht&&!laeuft)lauf()},{threshold:.4}).observe(B);
+}
+Promise.race([Promise.all([geladen,schrift]),new Promise(function(r){setTimeout(r,2500)})]).then(function(){H.classList.remove('laed');start()});
+})();
+</script>
+</body>
+</html>
